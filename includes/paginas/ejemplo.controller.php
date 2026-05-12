@@ -11,7 +11,7 @@ elseif(!defined('BOTON_ENVIAR'))
 class EjemploController
 {
 
-    static $letra,$aula,$planta,$nombre,$email,$antiguo,$tutor,$curso,$alumnos,$oper,$id,$paso;
+    static $nombree,$letra,$aula,$planta,$nombre,$email,$antiguo,$tutor,$curso,$alumnos,$oper,$id,$paso;
 
 
     static function pintar()
@@ -70,22 +70,59 @@ class EjemploController
         self::$paso      = new Hidden(['nombre' => 'paso']);
         self::$oper      = new Hidden(['nombre' => 'oper']);
         self::$id        = new Hidden(['nombre' => 'id']);
-        self::$aula    = new Text(['nombre' => 'aula']);
-        
+        self::$nombree   = new Text(['nombre' => 'nombree']);
+        self::$letra = new Select([
+            'nombre' => 'letra',
+            'placeholder' => false,
+            'options' => [
+                'lomo derecho' => Idioma::lit('lomo derecho'),
+                'lomo izquierdo' => Idioma::lit('lomo izquierdo'),
+            ]
+        ]);
+        self::$aula    = new Number(['nombre' => 'aula']);
+        self::$planta = new Select([
+            'nombre' => 'planta',
+            'placeholder' => false,
+            'options' => [
+                'primera' => Idioma::lit('primera'),
+                'segundo' => Idioma::lit('segundo'),
+                'tercera' => Idioma::lit('tercera'),
+            ]
+        ]);
         self::$nombre    = new Text(['nombre' => 'nombre']);
-
-        self::$apellidos = new Text(['nombre' => 'apellidos']);
-        self::$password  = new Password(['nombre' => 'password']);
         self::$email     = new IEmail(['nombre' => 'email']);
+
+        self::$antiguo = new Radio([
+            'nombre' => 'antiguo',
+            'options' => [
+                '2018' => '2018',
+                '2019' => '2019',
+                '2020' => '2020',
+                '2021' => '2021',
+                '2022' => '2022',
+                '2023' => '2023',
+                '2024' => '2024',
+                '2025' => '2025',
+            ]
+        ]);
+        self::$tutor   = new Checkbox(['nombre' => 'tutor']);
+        self::$curso   = new Select([
+            'nombre' => 'curso',
+            'options' => (new Curso())->cargar()
+        ]);
 
         Formulario::cargar_elemento(self::$paso);
         Formulario::cargar_elemento(self::$oper);
         Formulario::cargar_elemento(self::$id);
-        Formulario::cargar_elemento(self::$nick);
-        Formulario::cargar_elemento(self::$password);
+        Formulario::cargar_elemento(self::$nombree);
+        Formulario::cargar_elemento(self::$letra);
+        Formulario::cargar_elemento(self::$aula);
+        Formulario::cargar_elemento(self::$planta);
         Formulario::cargar_elemento(self::$nombre);
-        Formulario::cargar_elemento(self::$apellidos);
         Formulario::cargar_elemento(self::$email);
+        Formulario::cargar_elemento(self::$antiguo);
+        Formulario::cargar_elemento(self::$tutor);
+        Formulario::cargar_elemento(self::$curso);
 
     }
 
@@ -97,7 +134,30 @@ class EjemploController
         Campo::val('paso','1');
 
         
-        return Formulario::pintar('/usuarios/', $boton_enviar, $mensaje_exito);
+        $html = Formulario::pintar('/?seccion=ejemplo/', $boton_enviar, $mensaje_exito);
+        $html .= "
+        <script>
+            function toggleCurso() {
+                let tutor = document.getElementById('id_tutor');
+                let curso = document.getElementById('idcurso');
+                if(tutor && curso) {
+                    let cursoWrapper = curso.closest('.mb-3');
+                    if(cursoWrapper) {
+                        cursoWrapper.style.display = tutor.checked ? 'block' : 'none';
+                    }
+                }
+            }
+            // Ejecutar al cargar la vista
+            setTimeout(() => {
+                let tutor = document.getElementById('id_tutor');
+                if(tutor) {
+                    tutor.addEventListener('change', toggleCurso);
+                    toggleCurso();
+                }
+            }, 100);
+        </script>
+        ";
+        return $html;
 
 
 
@@ -111,8 +171,8 @@ class EjemploController
 
     static function cons()
     {
-        $usuario = new Usuario();
-        $registro = $usuario->recuperar(Campo::val('id'));
+        $ejemplo = new Ejemplo();
+        $registro = $ejemplo->recuperar(Campo::val('id'));
 
         self::sincro_form_bbdd($registro);
 
@@ -127,8 +187,8 @@ class EjemploController
         $disabled =" disabled=\"disabled\" ";
         if(!Campo::val('paso'))
         {
-            $usuario = new Usuario();
-            $registro = $usuario->recuperar(Campo::val('id'));
+            $ejemplo = new Ejemplo();
+            $registro = $ejemplo->recuperar(Campo::val('id'));
 
             self::sincro_form_bbdd($registro);
 
@@ -136,12 +196,12 @@ class EjemploController
         else
         {
 
-            $usuario = new Usuario();
+            $ejemplo = new Ejemplo();
 
             $datos_actualizar = [];
             $datos_actualizar['fecha_baja'] = date('Ymd');
 
-            $usuario->actualizar($datos_actualizar,Campo::val('id'));
+            $ejemplo->actualizar($datos_actualizar,Campo::val('id'));
 
             $mensaje_exito = '<p class="centrado alert alert-success" >' . Idioma::lit('operacion_exito') .  '</p>';
 
@@ -159,8 +219,8 @@ class EjemploController
         $disabled='';
         if(!Campo::val('paso'))
         {
-            $usuario = new Usuario();
-            $registro = $usuario->recuperar(Campo::val('id'));
+            $ejemplo = new Ejemplo();
+            $registro = $ejemplo->recuperar(Campo::val('id'));
 
 
             self::sincro_form_bbdd($registro);
@@ -173,16 +233,20 @@ class EjemploController
 
             if(!$numero_errores)
             {
-                $usuario = new Usuario();
+                $ejemplo = new Ejemplo();
 
                 $datos_actualizar = [];
-                $datos_actualizar['nick']      = Campo::val('nick');
+                $datos_actualizar['nombree']   = Campo::val('nombree');
+                $datos_actualizar['letra']     = Campo::val('letra');
+                $datos_actualizar['aula']      = Campo::val('aula');
+                $datos_actualizar['planta']    = Campo::val('planta');
                 $datos_actualizar['nombre']    = Campo::val('nombre');
-                $datos_actualizar['apellidos'] = Campo::val('apellidos');
                 $datos_actualizar['email']     = Campo::val('email');
-                $datos_actualizar['password']  = Campo::val('password');
+                $datos_actualizar['antiguo']   = Campo::val('antiguo');
+                $datos_actualizar['tutor']     = (Campo::val('tutor') ? 1 : 0);
+                $datos_actualizar['curso']     = (Campo::val('tutor') ? Campo::val('curso') : null);
 
-                $usuario->actualizar($datos_actualizar,Campo::val('id'));
+                $ejemplo->actualizar($datos_actualizar,Campo::val('id'));
 
                 $mensaje_exito = '<p class="centrado alert alert-success" >' . Idioma::lit('operacion_exito') .  '</p>';
 
@@ -217,15 +281,19 @@ class EjemploController
 
             if(!$numero_errores)
             {
-                $nuevo_usuario = [];
-                $nuevo_usuario['nick']      = Campo::val('nick');
-                $nuevo_usuario['nombre']    = Campo::val('nombre');
-                $nuevo_usuario['apellidos'] = Campo::val('apellidos');
-                $nuevo_usuario['email']     = Campo::val('email');
-                $nuevo_usuario['password']  = Campo::val('password');
+                $nuevo_ejemplo = [];
+                $nuevo_ejemplo['nombree']   = Campo::val('nombree');
+                $nuevo_ejemplo['letra']     = Campo::val('letra');
+                $nuevo_ejemplo['aula']      = Campo::val('aula');
+                $nuevo_ejemplo['planta']    = Campo::val('planta');
+                $nuevo_ejemplo['nombre']    = Campo::val('nombre');
+                $nuevo_ejemplo['email']     = Campo::val('email');
+                $nuevo_ejemplo['antiguo']   = Campo::val('antiguo');
+                $nuevo_ejemplo['tutor']     = (Campo::val('tutor') ? 1 : 0);
+                $nuevo_ejemplo['curso']     = (Campo::val('tutor') ? Campo::val('curso') : null);
 
-                $usuario = new Usuario();
-                $usuario->insertar($nuevo_usuario);
+                $ejemplo = new Ejemplo();
+                $ejemplo->insertar($nuevo_ejemplo);
 
               
                 $mensaje_exito = '<p class="centrado alert alert-success" >' . Idioma::lit('operacion_exito') .  '</p>';
@@ -255,9 +323,9 @@ class EjemploController
         }
         $pagina++;
 
-        $usuario = new Usuario();
+        $ejemplo = new Ejemplo();
 
-        $datos_consulta = $usuario->get_rows([
+        $datos_consulta = $ejemplo->get_rows([
              'wheremayor' => [
                 'fecha_baja' => date('Ymd')
             ]
@@ -267,24 +335,35 @@ class EjemploController
 
         
 
-        $listado_usuarios= '';
+        $listado_ejemplo= '';
         $total_registros = 0;
         foreach($datos_consulta as $indice => $registro)
         {
 
             $botonera = "
-                <a onclick=\"fetchJSON('/?seccion=usuarios&oper=cons&id={$registro['id']}&modo=ajax')\" data-bs-toggle=\"modal\" data-bs-target=\"#ventanaModal\" class=\"btn btn-secondary\"><i class=\"bi bi-search\"></i></a>
-                <a onclick=\"fetchJSON('/?seccion=usuarios&oper=modi&id={$registro['id']}&modo=ajax')\" data-bs-toggle=\"modal\" data-bs-target=\"#ventanaModal\" class=\"btn btn-primary\"><i class=\"bi bi-pencil-square\"></i></a>
-                <a onclick=\"fetchJSON('/?seccion=usuarios&oper=baja&id={$registro['id']}&modo=ajax')\" data-bs-toggle=\"modal\" data-bs-target=\"#ventanaModal\" class=\"btn btn-danger\"><i class=\"bi bi-trash\"></i></a>
+                <a onclick=\"fetchJSON('/?seccion=ejemplo&oper=cons&id={$registro['id']}&modo=ajax')\" data-bs-toggle=\"modal\" data-bs-target=\"#ventanaModal\" class=\"btn btn-secondary\"><i class=\"bi bi-search\"></i></a>
+                <a onclick=\"fetchJSON('/?seccion=ejemplo&oper=modi&id={$registro['id']}&modo=ajax')\" data-bs-toggle=\"modal\" data-bs-target=\"#ventanaModal\" class=\"btn btn-primary\"><i class=\"bi bi-pencil-square\"></i></a>
+                <a onclick=\"fetchJSON('/?seccion=ejemplo&oper=baja&id={$registro['id']}&modo=ajax')\" data-bs-toggle=\"modal\" data-bs-target=\"#ventanaModal\" class=\"btn btn-danger\"><i class=\"bi bi-trash\"></i></a>
             ";
 
-            $listado_usuarios .= "
+            if (!empty($registro['tutor'])) {
+                $botonera .= "
+                <a onclick=\"fetchJSON('/?seccion=horario&id_curso={$registro['curso']}&modo=ajax')\" data-bs-toggle=\"modal\" data-bs-target=\"#ventanaModal\" class=\"btn btn-warning\"><i class=\"bi bi-calendar\"></i></a>
+                ";
+            }
+
+            $listado_ejemplo .= "
                 <tr>
                     <th style=\"white-space:nowrap\" scope=\"row\">{$botonera}</th>
-                    <td>{$registro['nick']}</td>
-                    <td>{$registro['nombre']}</td>
-                    <td>{$registro['apellidos']}</td>
-                    <td>{$registro['email']}</td>
+                    <td>". ($registro['nombree'] ?? '') ."</td>
+                    <td>". ($registro['letra'] ?? '') ."</td>
+                    <td>". ($registro['aula'] ?? '') ."</td>
+                    <td>". ($registro['planta'] ?? '') ."</td>
+                    <td>". ($registro['nombre'] ?? '') ."</td>
+                    <td>". ($registro['email'] ?? '') ."</td>
+                    <td>". ($registro['antiguo'] ?? '') ."</td>
+                    <td>". (!empty($registro['tutor']) ? Idioma::lit('si') : Idioma::lit('no')) ."</td>
+                    <td>". ($registro['curso'] ?? '') ."</td>
                     <td>". fmto_fecha($registro['fecha_alta']) . "</td>
                     <td>". fmto_fecha($registro['fecha_baja']) . "</td>
                 </tr>
@@ -294,7 +373,7 @@ class EjemploController
         }
 
 
-        $barra_navegacion = Template::navegacion($total_registros,$pagina, 'usuarios');
+        $barra_navegacion = Template::navegacion($total_registros,$pagina, 'ejemplo');
 
 
         return "
@@ -302,20 +381,25 @@ class EjemploController
             <thead>
                 <tr>
                 <th scope=\"col\">#</th>
-                <th scope=\"col\">Nombre de usuario</th>
-                <th scope=\"col\">Nombre del modulo</th>
-                <th scope=\"col\">Nombre del profe</th>
+                <th scope=\"col\">Nombree</th>
+                <th scope=\"col\">Letra</th>
+                <th scope=\"col\">Aula</th>
+                <th scope=\"col\">Planta</th>
+                <th scope=\"col\">Nombre</th>
                 <th scope=\"col\">Email</th>
+                <th scope=\"col\">Antiguo</th>
+                <th scope=\"col\">Tutor</th>
+                <th scope=\"col\">Curso</th>
                 <th scope=\"col\">Fecha Alta</th>
                 <th scope=\"col\">Fecha Baja</th>
                 </tr>
             </thead>
             <tbody>
-            {$listado_usuarios}
+            {$listado_ejemplo}
             </tbody>
             </table>
             {$barra_navegacion}
-            <a onclick=\"fetchJSON('/?seccion=usuarios&oper=alta&modo=ajax');return false\" data-bs-toggle=\"modal\" data-bs-target=\"#ventanaModal\" class=\"btn btn-primary\"><i class=\"bi bi-file-earmark-plus\"></i> Alta usuario</a>
+            <a onclick=\"fetchJSON('/?seccion=ejemplo&oper=alta&modo=ajax');return false\" data-bs-toggle=\"modal\" data-bs-target=\"#ventanaModal\" class=\"btn btn-primary\"><i class=\"bi bi-file-earmark-plus\"></i> Alta ejemplo</a>
             ";
 
     }

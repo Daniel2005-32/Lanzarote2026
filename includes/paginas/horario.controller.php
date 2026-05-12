@@ -54,8 +54,11 @@ class HorarioController
 
     static function listado($id_curso)
     {
-        $profesor_model = new Profesor();
-        $cursos = $profesor_model->getCursos();
+        $cursos_raw = (new Curso())->cargar();
+        $cursos = [];
+        foreach($cursos_raw as $id => $nombre) {
+            $cursos[] = ['id' => $id, 'nombre' => $nombre];
+        }
         
         $selector_html = '<div class="mb-4"><form method="GET" class="row g-3">';
         $selector_html .= '<input type="hidden" name="seccion" value="horario">';
