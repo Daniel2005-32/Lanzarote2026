@@ -1,0 +1,1767 @@
+<!--
+1 Como poner la TABLA
+
+-- Tabla de profesores
+CREATE TABLE profesores (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    nombre VARCHAR(255) NOT NULL,
+    email VARCHAR(255) NOT NULL,
+    es_tutor TINYINT DEFAULT 0,
+    curso_id INT NULL,
+    fecha_alta VARCHAR(8),
+    fecha_baja VARCHAR(8),
+    usuario_alta VARCHAR(100),
+    usuario_modi VARCHAR(100)
+);
+
+-- Tabla de cursos
+CREATE TABLE cursos (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    nombre VARCHAR(100) NOT NULL,
+    descripcion TEXT
+);
+
+-- Tabla de horarios
+CREATE TABLE horarios (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    profesor_id INT NOT NULL,
+    dia_semana VARCHAR(20),
+    hora_inicio TIME,
+    hora_fin TIME,
+    asignatura VARCHAR(100)
+);
+
+-- Insertar cursos de ejemplo
+INSERT INTO cursos (nombre, descripcion) VALUES
+('1º DAW', 'Primero de Desarrollo de Aplicaciones Web'),
+('2º DAW', 'Segundo de Desarrollo de Aplicaciones Web'),
+('1º DAM', 'Primero de Desarrollo de Aplicaciones Multiplataforma'),
+('2º DAM', 'Segundo de Desarrollo de Aplicaciones Multiplataforma');
+
+
+2 COMPROBAR EL GENERAl
+
+spl_autoload_register(function ($class) {
+    switch($class)
+    {
+        // ... otros casos ...
+        
+        case 'ProfesorController':
+            require_once "includes/paginas/profesor.controller.php";
+        break;
+        case 'Profesor':
+            require_once "includes/modelos/profesor.php";
+        break;
+        
+        // ... otros casos ...
+    }
+});
+
+3 COMPROBAR NAVEGACION
+
+<ul class="navbar-nav ms-auto">
+    <li class="nav-item mx-0 mx-lg-1"><a class="nav-link py-3 px-0 px-lg-3 rounded" href="#portfolio">{{ portfolio }}</a></li>
+    <li class="nav-item mx-0 mx-lg-1"><a class="nav-link py-3 px-0 px-lg-3 rounded" href="#about">{{ acercade }}</a></li>
+    <li class="nav-item mx-0 mx-lg-1"><a class="nav-link py-3 px-0 px-lg-3 rounded" href="#contact">{{ contacto }}</a></li>
+    <li class="nav-item mx-0 mx-lg-1"><a class="nav-link py-3 px-0 px-lg-3 rounded" href="/usuarios/">{{ usuarios }}</a></li>
+    <li class="nav-item mx-0 mx-lg-1"><a class="nav-link py-3 px-0 px-lg-3 rounded" href="/horario/">{{ horario }}</a></li>
+    <li class="nav-item mx-0 mx-lg-1"><a class="nav-link py-3 px-0 px-lg-3 rounded" href="/profesor/">{{ profesor }}</a></li>
+</ul>
+
+4 AGREGARLO EN CONTROLLER 
+
+PARTE A
+
+static function horarioMini($profesor_id)
+{
+    // Obtener horario del profesor
+    $query = new Query();
+    $horarios = $query->select('horarios', 
+        ['dia_semana', 'hora_inicio', 'hora_fin', 'asignatura'],
+        ['profesor_id' => $profesor_id],
+        ['dia_semana' => 'ASC', 'hora_inicio' => 'ASC'],
+        5  // Limitar a 5 clases
+    );
+    
+    $html = '<div class="card" style="width: 300px;">';
+    $html .= '<div class="card-header"><strong>Horario</strong></div>';
+    $html .= '<div class="card-body p-2">';
+    
+    if (empty($horarios)) {
+        $html .= '<p class="text-muted mb-0">Sin horario asignado</p>';
+    } else {
+        $html .= '<table class="table table-sm table-borderless mb-0">';
+        foreach ($horarios as $h) {
+            $html .= '<tr>';
+            $html .= '<td class="p-1"><small>' . $h['dia_semana'] . '</small></td>';
+            $html .= '<td class="p-1"><small>' . substr($h['hora_inicio'], 0, 5) . '</small></td>';
+            $html .= '<td class="p-1"><small>' . $h['asignatura'] . '</small></td>';
+            $html .= '</tr>';
+        }
+        $html .= '</table>';
+    }
+    
+    $html .= '</div></div>';
+    
+    return $html;
+}
+
+PARTE B
+
+// En la tabla, agrega una columna para horario
+$horario_mini = "<button onclick=\"verHorarioMini({$registro['id']})\" 
+                 class='btn btn-sm btn-outline-info' 
+                 title='Ver horario rápido'>
+                 <i class='bi bi-clock'></i>
+                 </button>";
+
+// Y en el TR
+$listado_profesores .= "
+    <tr>
+        <td>{$horario_mini} {$botonera}</td>
+    </tr>
+";
+
+5 LO QUE DEBE ESTAR CREADO
+
+Día 1: Configurar Base de Datos
+✅ Crear base de datos escuela_db
+
+✅ Ejecutar el SQL para crear tablas
+
+✅ Verificar en phpMyAdmin que existen las 3 tablas
+
+Día 2: Archivos PHP
+✅ Crear profesor.php en includes/modelos/
+
+✅ Crear profesor.controller.php en includes/paginas/
+
+✅ Actualizar general.php para cargar las nuevas clases
+
+✅ Actualizar navegacion.tpl para mostrar el menú
+
+Día 3: Probar Funcionalidad
+✅ Acceder a http://tusitio/profesor/
+
+✅ Ver si aparece el listado vacío
+
+✅ Probar "Alta Profesor"
+
+✅ Verificar que se guarda en la base de datos
+
+Día 4: Funciones Avanzadas
+✅ Probar el checkbox "Es Tutor"
+
+✅ Verificar que aparece/desaparece el select de cursos
+
+✅ Probar el botón de horario (modal)
+
+✅ Probar los filtros de búsqueda
+
+
+6 POSIBLES PROBLEMAS
+
+Problema 1: "Clase Profesor no encontrada"
+Solución:
+
+Revisa que general.php tenga el case 'Profesor':
+
+Verifica que el archivo profesor.php esté en includes/modelos/
+
+Revisa mayúsculas/minúsculas (Linux es sensible)
+
+Problema 2: Error de conexión a base de datos
+Solución:
+
+Verifica en bbdd.php usuario y contraseña
+
+Comprueba que la base de datos existe
+
+En XAMPP, usuario es root y contraseña vacía
+
+Problema 3: No aparece el menú
+Solución:
+
+Revisa navegacion.tpl que esté bien escrito
+
+Verifica que Template::nav() se llame en index.php
+
+Comprueba que hay un {{ profesor }} en la plantilla
+
+Problema 4: Checkbox no funciona dinámicamente
+Solución:
+
+Asegúrate de tener el script JavaScript
+
+Verifica que los IDs coinciden (id_es_tutor y id_curso_id)
+
+Comprueba la consola del navegador (F12) por errores
+
+7 Cambiar base de datos
+
+ ANTES 
+<?php
+
+class Usuario extends Base
+{
+    function __construct()
+    {
+        $this->tabla = 'usuarios';  // ← CAMBIAR ESTA LÍNEA
+    }
+}
+
+DESPUES 
+
+<?php
+
+class Profesor extends Base  // ← CAMBIAR "Usuario" por "Profesor"
+{
+    function __construct()
+    {
+        $this->tabla = 'profesores';  // ← CAMBIAR 'usuarios' por 'profesores'
+    }
+}
+
+Los cambios al CONTROLLER
+📄 ARCHIVO 2: usuario.controller.php → profesor.controller.php
+LÍNEAS A CAMBIAR:
+Línea 14:
+
+class UsuarioController  // ← CAMBIAR por "ProfesorController"
+Línea 37:
+
+$h1cabecera = "<h1>". Idioma::lit('titulo'.Campo::val('oper'))." ". 
+               Idioma::lit(Campo::val('seccion')) ."</h1>";
+// La parte "usuarios" cambiará sola cuando cambies 'seccion'
+
+
+Línea 44:
+
+<section class=\"page-section usuarios\" id=\"formulario\">
+// Cambiar "usuarios" por "profesores" es opcional, solo para CSS
+Línea 64:
+
+
+$usuario = new Usuario();  // ← CAMBIAR por "new Profesor()"
+Línea 89:
+
+$usuario = new Usuario();  // ← CAMBIAR por "new Profesor()"
+Línea 106:
+
+
+$usuario = new Usuario();  // ← CAMBIAR por "new Profesor()"
+Línea 142:
+
+
+$usuario = new Usuario();  // ← CAMBIAR por "new Profesor()"
+Línea 170:
+
+
+$usuario = new Usuario();  // ← CAMBIAR por "new Profesor()"
+Línea 196:
+
+
+$barra_navegacion = Template::navegacion($total_registros,$pagina, 'usuarios');
+// Cambiar 'usuarios' por 'profesores'
+
+
+3. En general.php (autoload):
+php
+case 'Usuario':
+    require_once "includes/modelos/usuario.php";
+break;
+case 'UsuarioController':
+    require_once "includes/paginas/usuario.controller.php";
+break;
+Cambiar a:
+
+php
+case 'Profesor':
+    require_once "includes/modelos/profesor.php";
+break;
+case 'ProfesorController':
+    require_once "includes/paginas/profesor.controller.php";
+break;
+4. En las URLs/rutas:
+Donde decía /usuarios/ ahora será /profesores/
+
+Donde decía seccion=usuarios ahora seccion=profesores
+
+
+9 MAS CAMBIOS
+
+<?php
+
+<?php
+class Profesor extends Base
+{
+    function __construct()
+    {
+        $this->tabla = 'profesores';
+    }
+    
+    /**
+     * Obtiene los cursos disponibles
+     */
+    public function getCursos()
+    {
+        $query = new Query();
+        return $query->select('cursos', ['id', 'nombre']);
+    }
+    
+    /**
+     * Obtiene el horario de un profesor
+     */
+    public function getHorario($profesor_id)
+    {
+        $query = new Query();
+        return $query->select('horarios', 
+            ['dia_semana as dia', 'hora_inicio', 'hora_fin', 'modulo'],
+            ['profesor_id' => $profesor_id],
+            ['dia_semana' => 'ASC', 'hora_inicio' => 'ASC']
+        );
+    }
+    
+    /**
+     * Guarda el horario de un profesor
+     */
+    public function guardarHorario($profesor_id, $horario_data)
+    {
+        $query = new Query();
+        
+        // Primero eliminar horario existente
+        $query->delete('horarios', ['profesor_id' => $profesor_id]);
+        
+        // Insertar nuevo horario
+        foreach ($horario_data as $dia => $clases) {
+            foreach ($clases as $clase) {
+                $query->insert('horarios', [
+                    'profesor_id' => $profesor_id,
+                    'dia_semana' => $dia,
+                    'hora_inicio' => $clase['inicio'],
+                    'hora_fin' => $clase['fin'],
+                    'modulo' => $clase['modulo']
+                ]);
+            }
+        }
+        
+        return true;
+    }
+}
+
+
+<?php
+if (Campo::val('oper') == 'alta')
+    define('BOTON_ENVIAR',"<button onclick=\"fetchJSON('/profesores/alta?modo=ajax','formulario');return false\" class=\"btn btn-primary\">". Idioma::lit('enviar'.Campo::val('oper'))."</button>");
+
+if (Campo::val('modo') == 'ajax')
+    define('BOTON_ENVIAR',"<button onclick=\"fetchJSON('/profesores/".Campo::val('oper')."/". Campo::val('id') ."?modo=ajax','formulario');return false\" class=\"btn btn-primary\">". Idioma::lit('enviar'.Campo::val('oper'))."</button>");
+else
+    define('BOTON_ENVIAR',"<button type=\"submit\" class=\"btn btn-primary\">". Idioma::lit('enviar'.Campo::val('oper'))."</button>");
+
+class ProfesorController
+{
+    // VARIABLES PARA PROFESORES
+    static $id, $oper, $paso, $nombre, $email, $es_tutor, $curso_id, $tipo_profesor;
+
+    static function pintar()
+    {
+        $contenido = '';
+
+        self::inicializacion_campos();
+
+        switch(Campo::val('oper'))
+        {
+            case 'cons':
+                $contenido = self::cons();
+            break;
+            case 'modi':
+                $contenido = self::modi();
+            break;
+            case 'baja':
+                $contenido = self::baja();
+            break;
+            case 'alta':
+                $contenido = self::alta();
+            break;
+            case 'horario':
+                $contenido = self::horarioMini();
+            break;
+            default:
+                $contenido = self::listado();
+            break;
+        }
+
+        if (Campo::val('modo') != 'ajax')
+        {
+            $h1cabecera = "<h1>". Idioma::lit('titulo'.Campo::val('oper'))." ". Idioma::lit('profesores') ."</h1>";
+        }
+
+        return "
+        <div class=\"container contenido\">
+        <section class=\"page-section profesores\" id=\"formulario\">
+            {$h1cabecera}
+            {$contenido}
+        </section>
+        </div>";
+    }
+
+    static function inicializacion_campos()
+    {
+        // CAMPOS PARA PROFESORES
+        self::$paso          = new Hidden(['nombre' => 'paso']);
+        self::$oper          = new Hidden(['nombre' => 'oper']);
+        self::$id            = new Hidden(['nombre' => 'id']);
+        self::$nombre        = new Text(['nombre' => 'nombre']);
+        self::$email         = new IEmail(['nombre' => 'email']);
+        self::$es_tutor      = new Checkbox(['nombre' => 'es_tutor']);
+        self::$tipo_profesor = new Select(['nombre' => 'tipo_profesor']);
+        self::$curso_id      = new Select(['nombre' => 'curso_id']);
+
+        // Configurar opciones para tipo de profesor
+        self::$tipo_profesor->options = [
+            '' => '-- Seleccione tipo --',
+            'titular' => Idioma::lit('titular'),
+            'interino' => Idioma::lit('interino'),
+            'sustituto' => Idioma::lit('sustituto'),
+            'colaborador' => Idioma::lit('colaborador')
+        ];
+
+        Formulario::cargar_elemento(self::$paso);
+        Formulario::cargar_elemento(self::$oper);
+        Formulario::cargar_elemento(self::$id);
+        Formulario::cargar_elemento(self::$nombre);
+        Formulario::cargar_elemento(self::$email);
+        Formulario::cargar_elemento(self::$es_tutor);
+        Formulario::cargar_elemento(self::$tipo_profesor);
+        Formulario::cargar_elemento(self::$curso_id);
+    }
+
+    static function formulario($boton_enviar='',$errores=[],$mensaje_exito='',$disabled='')
+    {
+        Formulario::disabled($disabled);
+
+        Campo::val('paso','1');
+
+        // Configurar opciones para curso_id
+        $profesor = new Profesor();
+        $cursos = $profesor->getCursos(); // Método para obtener cursos
+        
+        $opciones = ['' => '-- Seleccione curso --'];
+        if ($cursos) {
+            foreach($cursos as $curso) {
+                $opciones[$curso['id']] = $curso['nombre'];
+            }
+        }
+        
+        self::$curso_id->options = $opciones;
+
+        return Formulario::pintar('/profesores/', $boton_enviar, $mensaje_exito);
+    }
+
+    // FUNCIÓN PARA HORARIO MINI
+    static function horarioMini($profesor_id = null)
+    {
+        $id = $profesor_id ?: Campo::val('id');
+        
+        // Obtener horario del profesor
+        $profesor = new Profesor();
+        $horario = $profesor->getHorario($id); // Necesitas crear este método
+        
+        $html = '<div class="card horario-mini" style="max-width: 400px;">';
+        $html .= '<div class="card-header bg-primary text-white">';
+        $html .= '<h6 class="mb-0"><i class="bi bi-clock me-2"></i>' . Idioma::lit('horario') . '</h6>';
+        $html .= '</div>';
+        $html .= '<div class="card-body p-2">';
+        
+        if (empty($horario)) {
+            $html .= '<p class="text-muted mb-0">' . Idioma::lit('sin_horario') . '</p>';
+        } else {
+            $html .= '<table class="table table-sm table-borderless mb-0">';
+            $html .= '<thead><tr class="small"><th>' . Idioma::lit('dia') . '</th><th>' . Idioma::lit('hora') . '</th><th>' . Idioma::lit('modulo') . '</th></tr></thead>';
+            $html .= '<tbody>';
+            
+            foreach ($horario as $h) {
+                $html .= '<tr class="small">';
+                $html .= '<td class="p-1">' . Idioma::lit($h['dia']) . '</td>';
+                $html .= '<td class="p-1">' . substr($h['hora_inicio'], 0, 5) . ' - ' . substr($h['hora_fin'], 0, 5) . '</td>';
+                $html .= '<td class="p-1">' . $h['modulo'] . '</td>';
+                $html .= '</tr>';
+            }
+            
+            $html .= '</tbody></table>';
+        }
+        
+        $html .= '</div></div>';
+        
+        return $html;
+    }
+
+    // FUNCIÓN PARA FORMULARIO DE HORARIO (en alta/modi)
+    static function formularioHorario($profesor_id = null)
+    {
+        $id = $profesor_id ?: Campo::val('id');
+        
+        $html = '<div class="card mt-3">';
+        $html .= '<div class="card-header">';
+        $html .= '<h5 class="mb-0">' . Idioma::lit('configurar_horario') . '</h5>';
+        $html .= '</div>';
+        $html .= '<div class="card-body">';
+        
+        // Días de la semana
+        $dias = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes'];
+        
+        foreach ($dias as $dia) {
+            $html .= '<div class="row mb-2">';
+            $html .= '<div class="col-md-3">';
+            $html .= '<label class="form-label">' . Idioma::lit($dia) . '</label>';
+            $html .= '</div>';
+            $html .= '<div class="col-md-4">';
+            $html .= '<input type="time" class="form-control form-control-sm" name="hora_inicio_' . $dia . '" placeholder="Inicio">';
+            $html .= '</div>';
+            $html .= '<div class="col-md-5">';
+            $html .= '<input type="text" class="form-control form-control-sm" name="modulo_' . $dia . '" placeholder="' . Idioma::lit('nombre_modulo') . '">';
+            $html .= '</div>';
+            $html .= '</div>';
+        }
+        
+        $html .= '</div></div>';
+        
+        return $html;
+    }
+
+    static function sincro_form_bbdd($registro)
+    {
+        Formulario::sincro_form_bbdd($registro);
+    }
+
+    static function cons()
+    {
+        $profesor = new Profesor();
+        $registro = $profesor->recuperar(Campo::val('id'));
+
+        self::sincro_form_bbdd($registro);
+
+        // Mostrar horario mini en consulta
+        $horario_html = self::horarioMini();
+        
+        return self::formulario('',[],''," disabled=\"disabled\" ") . $horario_html;
+    }
+
+    static function baja()
+    {
+        $boton_enviar = BOTON_ENVIAR;
+        $errores = [];
+        $mensaje_exito='';
+        $disabled =" disabled=\"disabled\" ";
+        
+        if(!Campo::val('paso'))
+        {
+            $profesor = new Profesor();
+            $registro = $profesor->recuperar(Campo::val('id'));
+
+            self::sincro_form_bbdd($registro);
+        }
+        else
+        {
+            $profesor = new Profesor();
+            $datos_actualizar = [];
+            $datos_actualizar['fecha_baja'] = date('Ymd');
+            $datos_actualizar['usuario_modi'] = $_SESSION['usuario'] ?? 'admin';
+
+            $profesor->actualizar($datos_actualizar, Campo::val('id'));
+
+            $mensaje_exito = '<p class="centrado alert alert-success" >' . Idioma::lit('operacion_exito') .  '</p>';
+
+            $boton_enviar = '';
+        }
+
+        return self::formulario($boton_enviar,$errores,$mensaje_exito,$disabled);
+    }
+
+    static function modi()
+    {
+        $boton_enviar = BOTON_ENVIAR;
+        $errores = [];
+        $mensaje_exito='';
+        $disabled='';
+        
+        if(!Campo::val('paso'))
+        {
+            $profesor = new Profesor();
+            $registro = $profesor->recuperar(Campo::val('id'));
+
+            self::sincro_form_bbdd($registro);
+        }
+        else
+        {
+            $numero_errores = Formulario::validacion();
+
+            if(!$numero_errores)
+            {
+                $profesor = new Profesor();
+
+                $datos_actualizar = [];
+                $datos_actualizar['nombre']         = Campo::val('nombre');
+                $datos_actualizar['email']          = Campo::val('email');
+                $datos_actualizar['es_tutor']       = Campo::val('es_tutor') ? 1 : 0;
+                $datos_actualizar['tipo_profesor']  = Campo::val('tipo_profesor');
+                $datos_actualizar['curso_id']       = Campo::val('curso_id');
+                $datos_actualizar['usuario_modi']   = $_SESSION['usuario'] ?? 'admin';
+
+                $profesor->actualizar($datos_actualizar, Campo::val('id'));
+
+                $mensaje_exito = '<p class="centrado alert alert-success" >' . Idioma::lit('operacion_exito') .  '</p>';
+
+                $disabled =" disabled=\"disabled\" ";
+                $boton_enviar = '';
+            }
+        }
+
+        return self::formulario($boton_enviar,$errores,$mensaje_exito,$disabled) . self::formularioHorario();
+    }
+
+    static function alta()
+    {
+        $boton_enviar = BOTON_ENVIAR;
+        $errores = [];
+        $mensaje_exito='';
+        $disabled='';
+        
+        if(Campo::val('paso'))
+        {
+            $numero_errores = Formulario::validacion();
+
+            if(!$numero_errores)
+            {
+                $nuevo_profesor = [];
+                $nuevo_profesor['nombre']         = Campo::val('nombre');
+                $nuevo_profesor['email']          = Campo::val('email');
+                $nuevo_profesor['es_tutor']       = Campo::val('es_tutor') ? 1 : 0;
+                $nuevo_profesor['tipo_profesor']  = Campo::val('tipo_profesor');
+                $nuevo_profesor['curso_id']       = Campo::val('curso_id');
+                $nuevo_profesor['fecha_alta']     = date('Ymd');
+                $nuevo_profesor['usuario_alta']   = $_SESSION['usuario'] ?? 'admin';
+
+                $profesor = new Profesor();
+                $id_nuevo = $profesor->insertar($nuevo_profesor);
+
+                $mensaje_exito = '<p class="centrado alert alert-success" >' . Idioma::lit('operacion_exito') .  '</p>';
+
+                $disabled =" disabled=\"disabled\" ";
+                $boton_enviar = '';
+            }
+        }
+
+        return self::formulario($boton_enviar,$errores,$mensaje_exito,$disabled) . self::formularioHorario();
+    }
+
+    static function listado()
+    {
+        if(is_numeric(Campo::val('pagina')))
+        {
+            $pagina = Campo::val('pagina');
+            $offset = LISTADO_TOTAL_POR_PAGINA * $pagina;
+        }
+        else{
+            $offset = '0';
+        }
+        $pagina++;
+
+        $profesor = new Profesor();
+
+        $datos_consulta = $profesor->get_rows([
+            'wheremayor' => [
+                'fecha_baja' => date('Ymd')
+            ]
+            ,'limit'  => LISTADO_TOTAL_POR_PAGINA
+            ,'offset' => $offset
+        ]);
+
+        $listado_profesores= '';
+        $total_registros = 0;
+        
+        foreach($datos_consulta as $indice => $registro)
+        {
+            // Botonera estándar
+            $botonera = "
+                <a onclick=\"fetchJSON('/profesores/cons/{$registro['id']}?modo=ajax')\" 
+                   data-bs-toggle=\"modal\" 
+                   data-bs-target=\"#ventanaModal\" 
+                   class=\"btn btn-secondary btn-sm\">
+                   <i class=\"bi bi-search\"></i>
+                </a>
+                <a onclick=\"fetchJSON('/profesores/modi/{$registro['id']}?modo=ajax')\" 
+                   data-bs-toggle=\"modal\" 
+                   data-bs-target=\"#ventanaModal\" 
+                   class=\"btn btn-primary btn-sm\">
+                   <i class=\"bi bi-pencil-square\"></i>
+                </a>
+                <a onclick=\"fetchJSON('/profesores/baja/{$registro['id']}?modo=ajax')\" 
+                   data-bs-toggle=\"modal\" 
+                   data-bs-target=\"#ventanaModal\" 
+                   class=\"btn btn-danger btn-sm\">
+                   <i class=\"bi bi-trash\"></i>
+                </a>
+            ";
+
+            // Botón para ver horario mini
+            $boton_horario = "
+                <button type=\"button\" 
+                        class=\"btn btn-info btn-sm\" 
+                        onclick=\"mostrarHorarioMini('{$registro['id']}')\"
+                        title=\"" . Idioma::lit('ver_horario') . "\">
+                    <i class=\"bi bi-clock\"></i>
+                </button>
+            ";
+
+            // Icono de tutor
+            $icono_tutor = $registro['es_tutor'] == 1 ? 
+                '<span class="badge bg-warning" title="' . Idioma::lit('es_tutor') . '"><i class="bi bi-person-check"></i></span>' : 
+                '';
+
+            $listado_profesores .= "
+                <tr id=\"fila-{$registro['id']}\">
+                    <td style=\"white-space:nowrap\">
+                        {$boton_horario} {$botonera}
+                    </td>
+                    <td>{$registro['nombre']} {$icono_tutor}</td>
+                    <td>{$registro['email']}</td>
+                    <td>" . ($registro['es_tutor'] == 1 ? Idioma::lit('si') : Idioma::lit('no')) . "</td>
+                    <td>" . Idioma::lit($registro['tipo_profesor'] ?? '') . "</td>
+                    <td>" . fmto_fecha($registro['fecha_alta']) . "</td>
+                </tr>
+                <tr class=\"d-none\" id=\"horario-{$registro['id']}\">
+                    <td colspan=\"6\" class=\"p-3 bg-light\">
+                        <div id=\"contenido-horario-{$registro['id']}\">
+                            " . Idioma::lit('cargando') . "
+                        </div>
+                    </td>
+                </tr>
+            ";
+
+            $total_registros++;
+        }
+
+        $barra_navegacion = Template::navegacion($total_registros, $pagina, 'profesores');
+
+        // Script para mostrar horario dinámico
+        $script = "
+        <script>
+        function mostrarHorarioMini(profesorId) {
+            var fila = document.getElementById('horario-' + profesorId);
+            var contenido = document.getElementById('contenido-horario-' + profesorId);
+            
+            if (fila.classList.contains('d-none')) {
+                // Si está oculto, mostrar y cargar horario
+                fila.classList.remove('d-none');
+                
+                // Cargar horario via AJAX
+                fetch('/profesores/horario/' + profesorId)
+                    .then(response => response.text())
+                    .then(data => {
+                        contenido.innerHTML = data;
+                    })
+                    .catch(error => {
+                        contenido.innerHTML = '" . Idioma::lit('error_carga') . "';
+                    });
+            } else {
+                // Si está visible, ocultar
+                fila.classList.add('d-none');
+            }
+        }
+        </script>
+        ";
+
+        return "
+            <table class=\"table table-striped\">
+            <thead>
+                <tr>
+                <th scope=\"col\">" . Idioma::lit('acciones') . "</th>
+                <th scope=\"col\">" . Idioma::lit('nombre') . "</th>
+                <th scope=\"col\">" . Idioma::lit('email') . "</th>
+                <th scope=\"col\">" . Idioma::lit('es_tutor') . "</th>
+                <th scope=\"col\">" . Idioma::lit('tipo_profesor') . "</th>
+                <th scope=\"col\">" . Idioma::lit('fecha_alta') . "</th>
+                </tr>
+            </thead>
+            <tbody>
+            {$listado_profesores}
+            </tbody>
+            </table>
+            {$barra_navegacion}
+            {$script}
+            <a onclick=\"fetchJSON('/profesores/alta?modo=ajax');return false\" 
+               data-bs-toggle=\"modal\" 
+               data-bs-target=\"#ventanaModal\" 
+               class=\"btn btn-primary\">
+               <i class=\"bi bi-file-earmark-plus\"></i> " . Idioma::lit('alta_profesor') . "
+            </a>
+            ";
+    }
+}
+
+10 IDIOMA 
+
+<?php
+class Idioma {
+    static function lit($texto) {
+        $traducciones = [
+            // General
+            'operacion_exito' => 'Operación realizada con éxito',
+            'enviaralta' => 'Guardar',
+            'enviarmodi' => 'Actualizar',
+            'enviarbaja' => 'Eliminar',
+            'cargando' => 'Cargando...',
+            'error_carga' => 'Error al cargar',
+            
+            // Secciones
+            'profesores' => 'Profesores',
+            'profesor' => 'Profesor',
+            'alta_profesor' => 'Alta Profesor',
+            
+            // Campos del formulario
+            'nombre' => 'Nombre',
+            'email' => 'Email',
+            'es_tutor' => 'Es Tutor',
+            'tipo_profesor' => 'Tipo de Profesor',
+            'curso_id' => 'Curso asignado',
+            'placeholdercurso_id' => 'Seleccione un curso',
+            'placeholdernombre' => 'Nombre completo del profesor',
+            'placeholderemail' => 'Email del profesor',
+            
+            // Tipos de profesor
+            'titular' => 'Profesor Titular',
+            'interino' => 'Profesor Interino',
+            'sustituto' => 'Profesor Sustituto',
+            'colaborador' => 'Profesor Colaborador',
+            
+            // Horario
+            'horario' => 'Horario',
+            'sin_horario' => 'No hay horario asignado',
+            'configurar_horario' => 'Configurar Horario Semanal',
+            'ver_horario' => 'Ver horario',
+            'dia' => 'Día',
+            'hora' => 'Hora',
+            'modulo' => 'Módulo',
+            'nombre_modulo' => 'Nombre del módulo',
+            
+            // Días de la semana
+            'lunes' => 'Lunes',
+            'martes' => 'Martes',
+            'miercoles' => 'Miércoles',
+            'jueves' => 'Jueves',
+            'viernes' => 'Viernes',
+            'sabado' => 'Sábado',
+            'domingo' => 'Domingo',
+            
+            // Listado
+            'acciones' => 'Acciones',
+            'fecha_alta' => 'Fecha Alta',
+            'fecha_baja' => 'Fecha Baja',
+            'si' => 'Sí',
+            'no' => 'No',
+            
+            // Operaciones
+            'tituloalta' => 'Alta de',
+            'titulocons' => 'Consulta de',
+            'titulomodi' => 'Modificación de',
+            'titulobaja' => 'Baja de',
+            
+            // Mensajes específicos
+            'seleccione_tipo' => '-- Seleccione tipo --',
+            'seleccione_curso' => '-- Seleccione curso --',
+            
+            // Módulos comunes
+            'programacion' => 'Programación',
+            'basedatos' => 'Bases de Datos',
+            'sistemas' => 'Sistemas Informáticos',
+            'entornos' => 'Entornos de Desarrollo',
+            'lenguajes' => 'Lenguajes de Marcas',
+            'fol' => 'Formación y Orientación Laboral',
+            'ingles' => 'Inglés Técnico',
+            'empresa' => 'Empresa e Iniciativa Emprendedora'
+        ];
+        
+        return $traducciones[$texto] ?? $texto;
+    }
+}
+
+CREATE TABLE horarios (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    profesor_id INT NOT NULL,
+    dia_semana VARCHAR(20),
+    hora_inicio TIME,
+    hora_fin TIME,
+    modulo VARCHAR(100)
+);
+
+
+11 FINAL 
+
+<?php
+if (Campo::val('oper') == 'alta')
+    define('BOTON_ENVIAR',"<button onclick=\"fetchJSON('/profesores/alta?modo=ajax','formulario');return false\" class=\"btn btn-primary\">". Idioma::lit('enviar'.Campo::val('oper'))."</button>");
+
+if (Campo::val('modo') == 'ajax')
+    define('BOTON_ENVIAR',"<button onclick=\"fetchJSON('/profesores/".Campo::val('oper')."/". Campo::val('id') ."?modo=ajax','formulario');return false\" class=\"btn btn-primary\">". Idioma::lit('enviar'.Campo::val('oper'))."</button>");
+else
+    define('BOTON_ENVIAR',"<button type=\"submit\" class=\"btn btn-primary\">". Idioma::lit('enviar'.Campo::val('oper'))."</button>");
+
+class ProfesorController
+{
+    static $id, $oper, $paso, $nombre, $email, $es_tutor, $curso_id;
+
+    static function pintar()
+    {
+        $contenido = '';
+
+        self::inicializacion_campos();
+
+        switch(Campo::val('oper'))
+        {
+            case 'cons':
+                $contenido = self::cons();
+            break;
+            case 'modi':
+                $contenido = self::modi();
+            break;
+            case 'baja':
+                $contenido = self::baja();
+            break;
+            case 'alta':
+                $contenido = self::alta();
+            break;
+            case 'horario':
+                $contenido = self::horarioAjax();
+            break;
+            case 'alumnos':
+                $contenido = self::verAlumnos();
+            break;
+            default:
+                $contenido = self::listado();
+            break;
+        }
+
+        if (Campo::val('modo') != 'ajax')
+        {
+            $h1cabecera = "<h1>". Idioma::lit('titulo'.Campo::val('oper'))." ". Idioma::lit('profesores') ."</h1>";
+        }
+
+        return "
+        <div class=\"container contenido\">
+        <section class=\"page-section profesores\" id=\"formulario\">
+            {$h1cabecera}
+            {$contenido}
+        </section>
+        </div>";
+    }
+
+    static function inicializacion_campos()
+    {
+        self::$paso      = new Hidden(['nombre' => 'paso']);
+        self::$oper      = new Hidden(['nombre' => 'oper']);
+        self::$id        = new Hidden(['nombre' => 'id']);
+        self::$nombre    = new Text(['nombre' => 'nombre']);
+        self::$email     = new IEmail(['nombre' => 'email']);
+        self::$es_tutor  = new Checkbox(['nombre' => 'es_tutor']);
+        self::$curso_id  = new Select(['nombre' => 'curso_id']);
+
+        Formulario::cargar_elemento(self::$paso);
+        Formulario::cargar_elemento(self::$oper);
+        Formulario::cargar_elemento(self::$id);
+        Formulario::cargar_elemento(self::$nombre);
+        Formulario::cargar_elemento(self::$email);
+        Formulario::cargar_elemento(self::$es_tutor);
+        Formulario::cargar_elemento(self::$curso_id);
+    }
+
+    static function formulario($boton_enviar='',$errores=[],$mensaje_exito='',$disabled='')
+    {
+        Formulario::disabled($disabled);
+        Campo::val('paso','1');
+
+        // Configurar cursos para el select
+        $profesor = new Profesor();
+        $cursos = $profesor->getCursos();
+        
+        $opciones = ['' => '-- Seleccione curso --'];
+        if ($cursos) {
+            foreach($cursos as $curso) {
+                $opciones[$curso['id']] = $curso['nombre'];
+            }
+        }
+        
+        self::$curso_id->options = $opciones;
+
+        $formulario_html = Formulario::pintar('/profesores/', $boton_enviar, $mensaje_exito);
+
+        // JavaScript para mostrar/ocultar cursos dinámicamente
+        $js = '
+        <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const esTutorCheckbox = document.getElementById("id_es_tutor");
+            const campoCurso = document.querySelector("[for=\"id_curso_id\"]")?.closest(".mb-3");
+            
+            if (esTutorCheckbox && campoCurso) {
+                // Función para mostrar/ocultar
+                function toggleCampoCurso() {
+                    if (esTutorCheckbox.checked) {
+                        campoCurso.style.display = "block";
+                    } else {
+                        campoCurso.style.display = "none";
+                        // Limpiar selección
+                        const selectCurso = document.getElementById("id_curso_id");
+                        if (selectCurso) selectCurso.value = "";
+                    }
+                }
+                
+                // Estado inicial
+                toggleCampoCurso();
+                
+                // Escuchar cambios en el checkbox
+                esTutorCheckbox.addEventListener("change", toggleCampoCurso);
+            }
+        });
+        </script>';
+
+        return $formulario_html . $js;
+    }
+
+    static function sincro_form_bbdd($registro)
+    {
+        Formulario::sincro_form_bbdd($registro);
+    }
+
+    static function cons()
+    {
+        $profesor = new Profesor();
+        $registro = $profesor->recuperar(Campo::val('id'));
+
+        self::sincro_form_bbdd($registro);
+
+        return self::formulario('',[],''," disabled=\"disabled\" ");
+    }
+
+    static function baja()
+    {
+        $boton_enviar = BOTON_ENVIAR;
+        $errores = [];
+        $mensaje_exito='';
+        $disabled =" disabled=\"disabled\" ";
+        
+        if(!Campo::val('paso'))
+        {
+            $profesor = new Profesor();
+            $registro = $profesor->recuperar(Campo::val('id'));
+            self::sincro_form_bbdd($registro);
+        }
+        else
+        {
+            $profesor = new Profesor();
+            $datos_actualizar = [];
+            $datos_actualizar['fecha_baja'] = date('Ymd');
+            $datos_actualizar['usuario_modi'] = $_SESSION['usuario'] ?? 'admin';
+
+            $profesor->actualizar($datos_actualizar, Campo::val('id'));
+            $mensaje_exito = '<p class="centrado alert alert-success" >' . Idioma::lit('operacion_exito') .  '</p>';
+            $boton_enviar = '';
+        }
+
+        return self::formulario($boton_enviar,$errores,$mensaje_exito,$disabled);
+    }
+
+    static function modi()
+    {
+        $boton_enviar = BOTON_ENVIAR;
+        $errores = [];
+        $mensaje_exito='';
+        $disabled='';
+        
+        if(!Campo::val('paso'))
+        {
+            $profesor = new Profesor();
+            $registro = $profesor->recuperar(Campo::val('id'));
+            self::sincro_form_bbdd($registro);
+        }
+        else
+        {
+            $numero_errores = Formulario::validacion();
+
+            if(!$numero_errores)
+            {
+                $profesor = new Profesor();
+                $datos_actualizar = [];
+                $datos_actualizar['nombre']    = Campo::val('nombre');
+                $datos_actualizar['email']     = Campo::val('email');
+                $datos_actualizar['es_tutor']  = Campo::val('es_tutor') ? 1 : 0;
+                $datos_actualizar['curso_id']  = Campo::val('curso_id');
+                $datos_actualizar['usuario_modi'] = $_SESSION['usuario'] ?? 'admin';
+
+                $profesor->actualizar($datos_actualizar, Campo::val('id'));
+                $mensaje_exito = '<p class="centrado alert alert-success" >' . Idioma::lit('operacion_exito') .  '</p>';
+                $disabled =" disabled=\"disabled\" ";
+                $boton_enviar = '';
+            }
+        }
+
+        return self::formulario($boton_enviar,$errores,$mensaje_exito,$disabled);
+    }
+
+    static function alta()
+    {
+        $boton_enviar = BOTON_ENVIAR;
+        $errores = [];
+        $mensaje_exito='';
+        $disabled='';
+        
+        if(Campo::val('paso'))
+        {
+            $numero_errores = Formulario::validacion();
+
+            if(!$numero_errores)
+            {
+                $nuevo_profesor = [];
+                $nuevo_profesor['nombre']      = Campo::val('nombre');
+                $nuevo_profesor['email']       = Campo::val('email');
+                $nuevo_profesor['es_tutor']    = Campo::val('es_tutor') ? 1 : 0;
+                $nuevo_profesor['curso_id']    = Campo::val('curso_id');
+                $nuevo_profesor['fecha_alta']  = date('Ymd');
+                $nuevo_profesor['usuario_alta'] = $_SESSION['usuario'] ?? 'admin';
+
+                $profesor = new Profesor();
+                $profesor->insertar($nuevo_profesor);
+                $mensaje_exito = '<p class="centrado alert alert-success" >' . Idioma::lit('operacion_exito') .  '</p>';
+                $disabled =" disabled=\"disabled\" ";
+                $boton_enviar = '';
+            }
+        }
+
+        return self::formulario($boton_enviar,$errores,$mensaje_exito,$disabled);
+    }
+
+    // ✅ FUNCIÓN PARA HORARIO VÍA AJAX
+    static function horarioAjax()
+    {
+        $profesor_id = Campo::val('id');
+        $profesor = new Profesor();
+        
+        // Obtener datos del profesor
+        $datos_profesor = $profesor->recuperar($profesor_id);
+        
+        if (!$datos_profesor) {
+            return '<div class="alert alert-danger">Profesor no encontrado</div>';
+        }
+        
+        // Obtener horario del profesor
+        $horario = $profesor->getHorario($profesor_id);
+        
+        $html = '<div class="card">';
+        $html .= '<div class="card-header bg-primary text-white">';
+        $html .= '<h5 class="mb-0"><i class="bi bi-clock me-2"></i>Horario de ' . htmlspecialchars($datos_profesor['nombre']) . '</h5>';
+        $html .= '</div>';
+        $html .= '<div class="card-body">';
+        
+        if (empty($horario)) {
+            $html .= '<p class="text-muted">No hay horario asignado para este profesor.</p>';
+        } else {
+            $html .= '<div class="table-responsive">';
+            $html .= '<table class="table table-bordered">';
+            $html .= '<thead class="table-light">';
+            $html .= '<tr><th>Día</th><th>Hora Inicio</th><th>Hora Fin</th><th>Módulo</th></tr>';
+            $html .= '</thead><tbody>';
+            
+            foreach ($horario as $h) {
+                $html .= '<tr>';
+                $html .= '<td>' . htmlspecialchars($h['dia']) . '</td>';
+                $html .= '<td>' . substr($h['hora_inicio'], 0, 5) . '</td>';
+                $html .= '<td>' . substr($h['hora_fin'], 0, 5) . '</td>';
+                $html .= '<td>' . htmlspecialchars($h['modulo']) . '</td>';
+                $html .= '</tr>';
+            }
+            
+            $html .= '</tbody></table></div>';
+        }
+        
+        $html .= '</div></div>';
+        
+        return $html;
+    }
+
+    // ✅ FUNCIÓN PARA VER ALUMNOS DEL GRUPO (SOLO LECTURA)
+    static function verAlumnos()
+    {
+        $profesor_id = Campo::val('id');
+        $profesor = new Profesor();
+        
+        $datos_profesor = $profesor->recuperar($profesor_id);
+        
+        if (!$datos_profesor) {
+            return '<div class="alert alert-danger">Profesor no encontrado</div>';
+        }
+        
+        if (!$datos_profesor['es_tutor'] || !$datos_profesor['curso_id']) {
+            return '<div class="alert alert-info">Este profesor no es tutor de ningún curso.</div>';
+        }
+        
+        // Obtener alumnos del curso (tabla alumnos debe existir)
+        $query = new Query();
+        $alumnos = $query->select('alumnos', 
+            ['id', 'nombre', 'apellidos', 'email', 'telefono'],
+            ['curso_id' => $datos_profesor['curso_id']],
+            ['apellidos' => 'ASC', 'nombre' => 'ASC']
+        );
+        
+        // Obtener nombre del curso
+        $curso = $query->select('cursos', ['nombre'], ['id' => $datos_profesor['curso_id']]);
+        $nombre_curso = $curso[0]['nombre'] ?? 'Curso desconocido';
+        
+        $html = '<div class="card">';
+        $html .= '<div class="card-header bg-success text-white">';
+        $html .= '<h5 class="mb-0"><i class="bi bi-people me-2"></i>Alumnos del Curso: ' . htmlspecialchars($nombre_curso) . '</h5>';
+        $html .= '</div>';
+        $html .= '<div class="card-body">';
+        
+        if (empty($alumnos)) {
+            $html .= '<p class="text-muted">No hay alumnos matriculados en este curso.</p>';
+        } else {
+            $html .= '<div class="table-responsive">';
+            $html .= '<table class="table table-striped table-hover">';
+            $html .= '<thead class="table-light">';
+            $html .= '<tr><th>#</th><th>Nombre</th><th>Apellidos</th><th>Email</th><th>Teléfono</th></tr>';
+            $html .= '</thead><tbody>';
+            
+            $contador = 1;
+            foreach ($alumnos as $alumno) {
+                $html .= '<tr>';
+                $html .= '<td>' . $contador++ . '</td>';
+                $html .= '<td>' . htmlspecialchars($alumno['nombre']) . '</td>';
+                $html .= '<td>' . htmlspecialchars($alumno['apellidos']) . '</td>';
+                $html .= '<td>' . htmlspecialchars($alumno['email']) . '</td>';
+                $html .= '<td>' . htmlspecialchars($alumno['telefono'] ?? '') . '</td>';
+                $html .= '</tr>';
+            }
+            
+            $html .= '</tbody></table></div>';
+            $html .= '<div class="mt-3 text-muted">Total: ' . count($alumnos) . ' alumnos</div>';
+        }
+        
+        $html .= '</div>';
+        $html .= '<div class="card-footer text-center">';
+        $html .= '<small class="text-muted">Vista de sólo lectura</small>';
+        $html .= '</div></div>';
+        
+        return $html;
+    }
+
+    static function listado()
+    {
+        $pagina = is_numeric(Campo::val('pagina')) ? Campo::val('pagina') : 0;
+        $offset = LISTADO_TOTAL_POR_PAGINA * $pagina;
+        $pagina_actual = $pagina + 1;
+
+        $profesor = new Profesor();
+        $datos_consulta = $profesor->get_rows([
+            'wheremayor' => ['fecha_baja' => date('Ymd')],
+            'limit'  => LISTADO_TOTAL_POR_PAGINA,
+            'offset' => $offset
+        ]);
+
+        // Obtener nombres de cursos
+        $query = new Query();
+        $cursos = $query->select('cursos', ['id', 'nombre']);
+        $cursos_map = [];
+        foreach ($cursos as $curso) {
+            $cursos_map[$curso['id']] = $curso['nombre'];
+        }
+
+        $listado_profesores = '';
+        $total_registros = 0;
+        
+        foreach($datos_consulta as $registro)
+        {
+            // Botonera estándar
+            $botonera = "
+                <div class=\"btn-group btn-group-sm\" role=\"group\">
+                    <a onclick=\"fetchJSON('/profesores/cons/{$registro['id']}?modo=ajax')\" 
+                       data-bs-toggle=\"modal\" 
+                       data-bs-target=\"#ventanaModal\" 
+                       class=\"btn btn-outline-secondary\"
+                       title=\"Consultar\">
+                       <i class=\"bi bi-search\"></i>
+                    </a>
+                    <a onclick=\"fetchJSON('/profesores/modi/{$registro['id']}?modo=ajax')\" 
+                       data-bs-toggle=\"modal\" 
+                       data-bs-target=\"#ventanaModal\" 
+                       class=\"btn btn-outline-primary\"
+                       title=\"Modificar\">
+                       <i class=\"bi bi-pencil-square\"></i>
+                    </a>
+                    <a onclick=\"fetchJSON('/profesores/baja/{$registro['id']}?modo=ajax')\" 
+                       data-bs-toggle=\"modal\" 
+                       data-bs-target=\"#ventanaModal\" 
+                       class=\"btn btn-outline-danger\"
+                       title=\"Eliminar\">
+                       <i class=\"bi bi-trash\"></i>
+                    </a>
+                </div>
+            ";
+
+            // Botón para ver alumnos (solo si es tutor)
+            $boton_alumnos = '';
+            if ($registro['es_tutor'] == 1 && $registro['curso_id']) {
+                $boton_alumnos = "
+                    <button type=\"button\" 
+                            class=\"btn btn-success btn-sm ms-1\" 
+                            onclick=\"cargarAlumnosModal({$registro['id']})\"
+                            data-bs-toggle=\"modal\" 
+                            data-bs-target=\"#modalAlumnos\"
+                            title=\"Ver alumnos del curso\">
+                        <i class=\"bi bi-people\"></i>
+                    </button>
+                ";
+            }
+
+            // Botón para ver horario AJAX
+            $boton_horario = "
+                <button type=\"button\" 
+                        class=\"btn btn-info btn-sm ms-1\" 
+                        onclick=\"cargarHorarioModal({$registro['id']})\"
+                        data-bs-toggle=\"modal\" 
+                        data-bs-target=\"#modalHorario\"
+                        title=\"Ver horario\">
+                    <i class=\"bi bi-clock\"></i>
+                </button>
+            ";
+
+            // Icono de tutor
+            $icono_tutor = $registro['es_tutor'] == 1 ? 
+                '<span class="badge bg-warning"><i class="bi bi-person-check me-1"></i>Tutor</span>' : 
+                '<span class="badge bg-secondary">Profesor</span>';
+
+            // Nombre del curso
+            $nombre_curso = '';
+            if ($registro['curso_id'] && isset($cursos_map[$registro['curso_id']])) {
+                $nombre_curso = '<br><small class="text-muted">' . $cursos_map[$registro['curso_id']] . '</small>';
+            }
+
+            $listado_profesores .= "
+                <tr>
+                    <td style=\"white-space:nowrap\">
+                        <div class=\"d-flex\">
+                            {$botonera}
+                            {$boton_horario}
+                            {$boton_alumnos}
+                        </div>
+                    </td>
+                    <td>
+                        <strong>" . htmlspecialchars($registro['nombre']) . "</strong>
+                        <div>{$icono_tutor}{$nombre_curso}</div>
+                    </td>
+                    <td>" . htmlspecialchars($registro['email']) . "</td>
+                    <td>" . ($registro['es_tutor'] == 1 ? 'Sí' : 'No') . "</td>
+                    <td>" . fmto_fecha($registro['fecha_alta']) . "</td>
+                </tr>
+            ";
+
+            $total_registros++;
+        }
+
+        $barra_navegacion = Template::navegacion($total_registros, $pagina_actual, 'profesores');
+
+        // ✅ MODAL PARA HORARIO AJAX
+        $modal_horario = '
+        <div class="modal fade" id="modalHorario" tabindex="-1" aria-labelledby="modalHorarioLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header bg-info text-white">
+                        <h5 class="modal-title" id="modalHorarioLabel">Horario del Profesor</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body" id="contenidoHorarioModal">
+                        <div class="text-center py-4">
+                            <div class="spinner-border text-info" role="status">
+                                <span class="visually-hidden">Cargando...</span>
+                            </div>
+                            <p class="mt-2">Cargando horario...</p>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                    </div>
+                </div>
+            </div>
+        </div>';
+
+        // ✅ MODAL PARA ALUMNOS
+        $modal_alumnos = '
+        <div class="modal fade" id="modalAlumnos" tabindex="-1" aria-labelledby="modalAlumnosLabel" aria-hidden="true">
+            <div class="modal-dialog modal-xl">
+                <div class="modal-content">
+                    <div class="modal-header bg-success text-white">
+                        <h5 class="modal-title" id="modalAlumnosLabel">Alumnos del Curso</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body" id="contenidoAlumnosModal">
+                        <div class="text-center py-4">
+                            <div class="spinner-border text-success" role="status">
+                                <span class="visually-hidden">Cargando...</span>
+                            </div>
+                            <p class="mt-2">Cargando lista de alumnos...</p>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                    </div>
+                </div>
+            </div>
+        </div>';
+
+        // ✅ SCRIPTS AJAX
+        $script = '
+        <script>
+        function cargarHorarioModal(profesorId) {
+            const contenido = document.getElementById("contenidoHorarioModal");
+            contenido.innerHTML = \'<div class="text-center py-4"><div class="spinner-border text-info" role="status"><span class="visually-hidden">Cargando...</span></div><p class="mt-2">Cargando horario...</p></div>\';
+            
+            fetch("/profesores/horario/" + profesorId + "?modo=ajax")
+                .then(response => response.text())
+                .then(data => {
+                    contenido.innerHTML = data;
+                })
+                .catch(error => {
+                    contenido.innerHTML = \'<div class="alert alert-danger">Error al cargar el horario. Intente nuevamente.</div>\';
+                });
+        }
+        
+        function cargarAlumnosModal(profesorId) {
+            const contenido = document.getElementById("contenidoAlumnosModal");
+            contenido.innerHTML = \'<div class="text-center py-4"><div class="spinner-border text-success" role="status"><span class="visually-hidden">Cargando...</span></div><p class="mt-2">Cargando lista de alumnos...</p></div>\';
+            
+            fetch("/profesores/alumnos/" + profesorId + "?modo=ajax")
+                .then(response => response.text())
+                .then(data => {
+                    contenido.innerHTML = data;
+                })
+                .catch(error => {
+                    contenido.innerHTML = \'<div class="alert alert-danger">Error al cargar la lista de alumnos. Intente nuevamente.</div>\';
+                });
+        }
+        </script>';
+
+        return "
+            <table class=\"table table-striped table-hover\">
+            <thead class=\"table-dark\">
+                <tr>
+                <th scope=\"col\" style=\"width: 200px;\">Acciones</th>
+                <th scope=\"col\">Nombre</th>
+                <th scope=\"col\">Email</th>
+                <th scope=\"col\">Es Tutor</th>
+                <th scope=\"col\">Fecha Alta</th>
+                </tr>
+            </thead>
+            <tbody>
+            {$listado_profesores}
+            </tbody>
+            </table>
+            {$barra_navegacion}
+            {$modal_horario}
+            {$modal_alumnos}
+            {$script}
+            <a onclick=\"fetchJSON('/profesores/alta?modo=ajax');return false\" 
+               data-bs-toggle=\"modal\" 
+               data-bs-target=\"#ventanaModal\" 
+               class=\"btn btn-primary\">
+               <i class=\"bi bi-file-earmark-plus\"></i> Alta Profesor
+            </a>
+            ";
+    }
+}
+
+
+<?php
+class Profesor extends Base
+{
+    function __construct()
+    {
+        $this->tabla = 'profesores';
+    }
+    
+    /**
+     * Obtiene los cursos disponibles
+     */
+    public function getCursos()
+    {
+        $query = new Query();
+        return $query->select('cursos', ['id', 'nombre']);
+    }
+    
+    /**
+     * Obtiene el horario de un profesor
+     */
+    public function getHorario($profesor_id)
+    {
+        $query = new Query();
+        return $query->select('horarios', 
+            ['dia_semana as dia', 'hora_inicio', 'hora_fin', 'modulo'],
+            ['profesor_id' => $profesor_id],
+            [
+                'FIELD(dia_semana, "Lunes", "Martes", "Miércoles", "Jueves", "Viernes")' => 'ASC',
+                'hora_inicio' => 'ASC'
+            ]
+        );
+    }
+    
+    /**
+     * Guarda el horario de un profesor
+     */
+    public function guardarHorario($profesor_id, $horario_data)
+    {
+        $query = new Query();
+        
+        // Primero eliminar horario existente
+        $query->delete('horarios', ['profesor_id' => $profesor_id]);
+        
+        // Insertar nuevo horario
+        foreach ($horario_data as $dia => $clases) {
+            foreach ($clases as $clase) {
+                if (!empty($clase['modulo'])) {
+                    $query->insert('horarios', [
+                        'profesor_id' => $profesor_id,
+                        'dia_semana' => $dia,
+                        'hora_inicio' => $clase['inicio'],
+                        'hora_fin' => $clase['fin'],
+                        'modulo' => $clase['modulo']
+                    ]);
+                }
+            }
+        }
+        
+        return true;
+    }
+    
+    /**
+     * Obtiene profesores con datos de cursos
+     */
+    public function getProfesoresConCurso($where = [], $limit = null, $offset = null)
+    {
+        $query = new Query();
+        
+        $sql = "SELECT p.*, c.nombre as curso_nombre 
+                FROM profesores p 
+                LEFT JOIN cursos c ON p.curso_id = c.id";
+        
+        if (!empty($where)) {
+            $sql .= " WHERE " . implode(" AND ", array_map(function($k, $v) {
+                return "p.$k = '$v'";
+            }, array_keys($where), $where));
+        }
+        
+        if ($limit) {
+            $sql .= " LIMIT $limit";
+            if ($offset) {
+                $sql .= " OFFSET $offset";
+            }
+        }
+        
+        return $query->query($sql);
+    }
+}
+
+
+-- Tabla profesores
+CREATE TABLE profesores (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    nombre VARCHAR(255) NOT NULL,
+    email VARCHAR(255) NOT NULL,
+    es_tutor TINYINT DEFAULT 0,
+    curso_id INT NULL,
+    fecha_alta VARCHAR(8),
+    fecha_baja VARCHAR(8),
+    usuario_alta VARCHAR(100),
+    usuario_modi VARCHAR(100)
+);
+
+-- Tabla cursos
+CREATE TABLE cursos (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    nombre VARCHAR(100) NOT NULL,
+    descripcion TEXT
+);
+
+-- Tabla horarios
+CREATE TABLE horarios (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    profesor_id INT NOT NULL,
+    dia_semana VARCHAR(20),
+    hora_inicio TIME,
+    hora_fin TIME,
+    modulo VARCHAR(100),
+    FOREIGN KEY (profesor_id) REFERENCES profesores(id) ON DELETE CASCADE
+);
+
+-- Tabla alumnos (para la función de ver alumnos)
+CREATE TABLE alumnos (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    nombre VARCHAR(255) NOT NULL,
+    apellidos VARCHAR(255) NOT NULL,
+    email VARCHAR(255),
+    telefono VARCHAR(20),
+    curso_id INT,
+    fecha_matricula DATE,
+    FOREIGN KEY (curso_id) REFERENCES cursos(id)
+);
+
+-- Insertar algunos cursos de ejemplo
+INSERT INTO cursos (nombre, descripcion) VALUES
+('1º DAW', 'Primero de Desarrollo de Aplicaciones Web'),
+('2º DAW', 'Segundo de Desarrollo de Aplicaciones Web'),
+('1º DAM', 'Primero de Desarrollo de Aplicaciones Multiplataforma'),
+('2º DAM', 'Segundo de Desarrollo de Aplicaciones Multiplataforma'),
+('1º ASIR', 'Primero de Administración de Sistemas Informáticos en Red'),
+('2º ASIR', 'Segundo de Administración de Sistemas Informáticos en Red');
+
+
+// Agregar en el array de traducciones:
+'profesores' => 'Profesores',
+'profesor' => 'Profesor',
+'alta_profesor' => 'Alta Profesor',
+'nombre' => 'Nombre',
+'email' => 'Email',
+'es_tutor' => 'Es Tutor',
+'curso_id' => 'Curso asignado',
+'placeholdercurso_id' => 'Seleccione un curso',
+'placeholdernombre' => 'Nombre completo',
+'placeholderemail' => 'correo@ejemplo.com',
+'ver_horario' => 'Ver horario',
+'ver_alumnos' => 'Ver alumnos',
+'horario' => 'Horario',
+'alumnos' => 'Alumnos',
+'dia' => 'Día',
+'hora_inicio' => 'Hora inicio',
+'hora_fin' => 'Hora fin',
+'modulo' => 'Módulo',
+'telefono' => 'Teléfono',
+'fecha_matricula' => 'Fecha matrícula',
+'lista_alumnos' => 'Lista de Alumnos',
+'vista_solo_lectura' => 'Vista de sólo lectura',
+'seleccione_curso' => '-- Seleccione curso --',
+'tituloalta' => 'Alta de',
+'titulocons' => 'Consulta de',
+'titulomodi' => 'Modificación de',
+'titulobaja' => 'Baja de',
+'acciones' => 'Acciones',
+'fecha_alta' => 'Fecha Alta',
+'fecha_baja' => 'Fecha Baja',
+'si' => 'Sí',
+'no' => 'No',
+'cerrar' => 'Cerrar',
+'cargando' => 'Cargando...',
+'operacion_exito' => 'Operación realizada con éxito',
+'enviaralta' => 'Guardar',
+'enviarmodi' => 'Actualizar',
+'enviarbaja' => 'Eliminar',
+'Lunes' => 'Lunes',
+'Martes' => 'Martes',
+'Miércoles' => 'Miércoles',
+'Jueves' => 'Jueves',
+'Viernes' => 'Viernes'
+
+
+
+INSERT INTO profesor (nombre, email) VALUES
+('Juanra', 'juanra@gmail.com'),
+('Fran', 'fran@gmail.com'),
+('Paz', 'paz@gmail.com'),
+('Raquel', 'raquel@gmail.com'),
+('Mari', 'mari@gmail.com'),
+('Etiel', 'etiel@gmail.com');
+
+
+
+
+
+Cree el directorio para tu_dominio de la siguiente manera:
+sudo mkdir /var/www/tu_dominio
+A continuación, asigne la propiedad del directorio con la variable de entorno $USER, que
+hará referencia a su usuario de sistema actual:
+sudo chown -R $USER:$USER /var/www/tu_dominio
+
+Luego, abra un nuevo archivo de configuración en el directorio sites-available de Apache
+usando el editor de línea de comandos que prefiera. En este caso, utilizaremos nano:
+sudo nano /etc/apache2/sites-available/tu_dominio.conf
+De esta manera, se creará un nuevo archivo en blanco. Pegue la siguiente configuración
+básica:
+/etc/apache2/sites-available/tu_dominio.conf
+<VirtualHost *:80>
+ServerName tu_dominio
+ServerAlias www.tu_dominio
+ServerAdmin webmaster@localhost
+DocumentRoot /var/www/your_domain
+ErrorLog ${APACHE_LOG_DIR}/tu_dominio.error.log
+CustomLog ${APACHE_LOG_DIR}/tu_dominio.access.log combined
+</VirtualHost>
+Con esta configuración de VirtualHost, le indicamos a Apache que proporcione tu_dominio
+usando /var/www/tu_dominio como directorio root web. Si desea probar Apache sin un
+nombre de dominio, puede eliminar o convertir en comentario las opciones ServerName y
+ServerAlias añadiendo un carácter # al principio de las líneas de cada opción.
+
+9
+
+Ahora, puede usar a2ensite para habilitar el nuevo host virtual:
+sudo a2ensite tu_dominio
+Puede ser conveniente deshabilitar el sitio web predeterminado que viene instalado con
+Apache. Es necesario hacerlo si no se utiliza un nombre de dominio personalizado, dado
+que, en este caso, la configuración predeterminada de Apache sobrescribirá su host virtual.
+Para deshabilitar el sitio web predeterminado de Apache, escriba lo siguiente:
+sudo a2dissite 000-default
+Para asegurarse de que su archivo de configuración no contenga errores de sintaxis,
+ejecute lo siguiente:
+sudo apache2ctl configtest
+Por último, vuelva a cargar Apache para que estos cambios surtan efecto:
+sudo systemctl reload apache2
+Ahora, su nuevo sitio web está activo, pero el directorio root web /var/www/your_domain
+todavía está vacío. Cree un archivo index.html en esa ubicación para poder probar que el
+host virtual funcione según lo previsto:
+nano /var/www/tu_dominio/index.html
+Incluya el siguiente contenido en este archivo:
+/var/www/tu_dominio/index.html
+<h1>Hola Mundo</h1>
+<p>Este es un hosting de prueba para <b>ver resultados</b>.</p>
+Ahora, diríjase a su navegador y acceda al nombre de dominio o la dirección IP de su
+servidor una vez más:
+http://tu_dominio
+Puede dejar este archivo establecido como página de destino temporal de su aplicación
+hasta que configure un archivo index.php que lo sustituya. Cuando lo haga, recuerde
+eliminar el archivo index.html de su root de documentos, o cambiarle el nombre, ya que
+tendría precedencia sobre un archivo index.php por defecto.
+Nota sobre DirectoryIndex en Apache
+Con la configuración predeterminada de DirectoryIndex en Apache, un archivo denominado
+index.html siempre tendrá prioridad sobre un archivo index.php. Esto es útil para establecer
+páginas de mantenimiento en aplicaciones PHP, dado que se puede crear un archivo
+index.html temporal que contenga un mensaje informativo para los visitantes. Como esta
+página tendrá precedencia sobre la página index.php, se convertirá en la página de destino
+de la aplicación. Una vez que el mantenimiento se completa, el archivo index.html se
+
+10
+
+elimina del root de documentos, o se le cambia el nombre, para volver mostrar la página
+habitual de la aplicación.
+Si desea cambiar este comportamiento, deberá editar el archivo
+/etc/apache2/mods-enabled/dir.conf y modificar el orden en el que el archivo index.php se
+enumera en la directiva DirectoryIndex:
+sudo nano /etc/apache2/mods-enabled/dir.conf
+
+/etc/apache2/mods-enabled/dir.conf
+<IfModule mod_dir.c>
+DirectoryIndex index.php index.html index.xhtml index.htm
+</IfModule>
+Después de guardar y cerrar el archivo, deberá volver a cargar Apache para que los
+cambios surtan efecto:
+sudo systemctl reload apache2
+ó
+sudo service apache2 restart
+En el siguiente paso, crearemos una secuencia de comandos PHP para probar que PHP
+esté correctamente instalado y configurado en su servidor.
+-->
+

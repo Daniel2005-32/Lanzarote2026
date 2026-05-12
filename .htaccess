@@ -1,0 +1,15 @@
+Options +FollowSymLinks
+RewriteEngine On
+
+# Si el archivo o directorio existe, servirlo directamente
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+
+# Regla para secciones simples: /usuarios/, /biblioteca/, etc.
+RewriteRule ^([a-z]+)/?$ index.php?seccion=$1 [L,QSA]
+
+# Regla para secciones con ID: /biblioteca/1, /calendario/2, etc.
+RewriteRule ^([a-z]+)/([0-9]+)/?$ index.php?seccion=$1&id=$2 [L,QSA]
+
+# Regla para secciones con página: /usuarios/p/2
+RewriteRule ^([a-z]+)/p/([0-9]+)/?$ index.php?seccion=$1&pagina=$2 [L,QSA]

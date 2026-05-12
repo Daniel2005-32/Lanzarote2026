@@ -1,0 +1,89 @@
+hola:hola
+adios:adios
+portfolio:Portfolio
+acercade:Acerca de
+contacto:Contacto
+titulo:Listado
+titulolist:Listado
+titulocons:Consulta
+tituloalta:Alta
+titulomodi:Modificación
+titulobaja:Baja
+enviar:Enviar
+enviaralta:Alta
+enviarmodi:Modificar
+enviarbaja:Baja
+enviarcons:Consulta
+nick:Nick
+placeholdernick:Pseudónimo
+placeholdernombre:Inserta un nombre...
+placeholderapellidos:Inserta tus apellidos...
+placeholderemail:Inserta un E-mail válido...
+placeholdercalendario_curso:Selecciona el curso...
+password:Contraseña
+nombre:Nombre
+escribe_tu_nombre:Escribe tu nombre...
+apellidos:Apellidos
+escribe_tus_apellidos:Escribe tus apellidos...
+email:E-mail
+valor_obligatorio:Campo obligatorio
+operacion_exito:Operación realizada con éxito
+usuarios:Usuarios
+volver:Volver
+title_usuarios:Gestión de Usuarios
+horario:Horario
+profesores:Profesores
+biblioteca:Biblioteca
+titulobiblioteca:Biblioteca
+tituloalta:Alta
+titulomodi:Modificación
+titulocons:Consulta
+titulobaja:Baja
+titulobuscar:Buscar
+enviaralta:Añadir Libro
+enviarmodi:Actualizar Libro
+enviarbaja:Eliminar Libro
+enviarcons:Consultar
+enviarbuscar:Buscar
+titulo:Título
+autor:Autor
+isbn:ISBN
+genero:Género
+anio_publicacion:Año de Publicación
+editorial:Editorial
+paginas:Páginas
+ubicacion:Ubicación
+disponible:Disponible
+placeholdertitulo:Introduce el título del libro
+placeholderautor:Nombre completo del autor
+placeholderisbn:Código ISBN (13 dígitos)
+placeholdergenero:Novela, Ciencia Ficción, etc.
+placeholderanio_publicacion:Ej: 2023
+placeholdereditorial:Nombre de la editorial
+placeholderpaginas:Ej: 350
+placeholderubicacion:Ej: EST-001, BAL-205
+campo_obligatorio_titulo:El título es obligatorio
+campo_obligatorio_autor:El autor es obligatorio
+anio_invalido:El año debe ser un número válido
+paginas_invalido:Las páginas deben ser un número
+libro_agregado_exito:¡Libro agregado correctamente!
+libro_actualizado_exito:¡Libro actualizado correctamente!
+libro_eliminado_exito:¡Libro eliminado correctamente!
+libro_no_encontrado:Libro no encontrado
+buscar_libros:Buscar Libros
+nuevo_libro:Nuevo Libro
+buscar_libro:Buscar Libro
+ver_todos:Ver Todos
+exportar:Exportar
+importar:Importar
+disponible_si:Sí
+disponible_no:No
+prestado:Prestado
+disponible:Disponible
+genero_novela:Novela
+genero_ciencia_ficcion:Ciencia Ficción
+genero_fantasia:Fantasía
+genero_misterio:Misterio
+genero_biografia:Biografía
+genero_historia:Historia
+genero_poesia:Poesía

@@ -1,0 +1,76 @@
+.contenido{
+    margin-top:25px;
+}
+
+.barra_nav{
+    
+    background: #ffc800;
+}
+
+.card{
+    margin-bottom:5px
+}
+
+span.error{
+    color:#ff0000;
+}
+input.error{
+    border-color:#ff0000;
+}
+.centrado{
+    text-align:center
+}
+
+.disabled{
+    background-color: #ebebeb;
+}
+
+#loading {
+    display:none;
+    position: absolute;
+    left: 50%;
+    top: 45%;
+}
+
+.modal-body .page-section{
+    padding: 0 !important;
+}
+
+/* Estilos para biblioteca */
+.table-biblioteca th {
+    background-color: #2c3e50;
+    color: white;
+}
+
+.biblioteca-card {
+    transition: all 0.3s ease;
+    border: 1px solid #dee2e6;
+}
+
+.biblioteca-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+}
+
+.biblioteca-disponible {
+    border-left: 4px solid #28a745;
+}
+
+.biblioteca-prestado {
+    border-left: 4px solid #ffc107;
+}
+
+.badge-genero {
+    font-size: 0.75rem;
+    padding: 0.25rem 0.5rem;
+}
+
+/* Modal para biblioteca */
+#ventanaModal .modal-lg {
+    max-width: 800px;
+}
+
+/* Formulario biblioteca */
+.form-biblioteca .form-label {
+    font-weight: 500;
+}
